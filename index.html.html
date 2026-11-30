@@ -1,0 +1,1837 @@
+<!DOCTYPE html>
+<html lang="ca" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SISTEMA COMPROMÈS 2.0 — Protocol CD4 (Edició Completa)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-dark: #070b12;
+      --neon-cyan: #00f5d4;
+      --neon-emerald: #10b981;
+      --neon-red: #f43f5e;
+      --neon-amber: #f59e0b;
+    }
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg-dark);
+      color: #e2e8f0;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 12% 18%, rgba(0, 245, 212, 0.07) 0%, transparent 38%),
+        radial-gradient(circle at 88% 82%, rgba(16, 185, 129, 0.07) 0%, transparent 38%),
+        linear-gradient(rgba(15, 23, 42, 0.92) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(15, 23, 42, 0.92) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 34px 34px, 34px 34px;
+    }
+    .font-mono-code { font-family: 'JetBrains Mono', monospace; }
+    .scanlines::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.14) 0px,
+        rgba(0, 0, 0, 0.14) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+      z-index: 40;
+    }
+    .cyber-panel {
+      background: rgba(13, 19, 31, 0.92);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(51, 65, 85, 0.85);
+      box-shadow: 0 12px 35px -8px rgba(0, 0, 0, 0.75);
+    }
+    .cyber-btn {
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 4px 14px rgba(0, 245, 212, 0.2);
+    }
+    .cyber-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 22px rgba(0, 245, 212, 0.4);
+    }
+    .cyber-btn:active:not(:disabled) { transform: translateY(0); }
+    .digit-slot { transition: all 0.35s ease; }
+    .digit-unlocked {
+      border-color: #10b981 !important;
+      background: rgba(16, 185, 129, 0.18) !important;
+      color: #34d399 !important;
+      box-shadow: 0 0 15px rgba(16, 185, 129, 0.4);
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-7px); }
+      40%, 80% { transform: translateX(7px); }
+    }
+    .animate-shake { animation: shake 0.35s ease-in-out; }
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .screen-enter { animation: fadeSlideIn 0.3s ease-out forwards; }
+    .osint-clue {
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .osint-clue:hover {
+      background-color: rgba(244, 63, 94, 0.16);
+      border-color: rgba(244, 63, 94, 0.7);
+    }
+    .osint-clue.found {
+      background-color: rgba(16, 185, 129, 0.18);
+      border-color: #10b981;
+      color: #6ee7b7;
+    }
+  </style>
+</head>
+<body class="scanlines min-h-screen flex flex-col justify-between selection:bg-cyan-500 selection:text-slate-950">
+
+  <!-- ======================================================================= -->
+  <!-- BARRA SUPERIOR FIXA (HUD DEL CENTRE DE COMANDAMENT)                     -->
+  <!-- ======================================================================= -->
+  <header class="sticky top-0 z-30 cyber-panel border-b border-slate-700/80 px-3 sm:px-6 py-2.5">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2.5">
+
+      <!-- Identificador del Sistema i Nom d'Equip -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-cyan-500/15 border border-cyan-400/50 flex items-center justify-center text-cyan-400 shadow-inner">
+          <i class="fa-solid fa-shield-halved text-base"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-mono-code font-extrabold text-xs sm:text-sm tracking-wider text-cyan-400">CD4 // PROTOCOL_2.0</span>
+            <span id="hud-status-badge" class="hidden sm:inline-block text-[10px] font-mono-code px-2 py-0.5 rounded-full bg-red-500/20 text-red-400 border border-red-500/40 animate-pulse">
+              SISTEMA COMPROMÈS
+            </span>
+          </div>
+          <div class="flex items-center gap-1.5 mt-0.5">
+            <span class="text-[11px] text-slate-400">Equip:</span>
+            <input
+              id="hud-team-input"
+              type="text"
+              value="CiberGuardians"
+              maxlength="24"
+              aria-label="Nom de l'equip"
+              class="bg-slate-900/90 border border-slate-700 focus:border-cyan-400 rounded-md px-2 py-0.5 text-xs font-semibold text-slate-100 outline-none w-32 sm:w-40"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- Ranures dels 6 Dígits Mestres -->
+      <div class="flex items-center gap-1.5 bg-slate-950/85 px-2.5 py-1.5 rounded-xl border border-slate-800">
+        <span class="hidden lg:inline font-mono-code text-[11px] text-slate-400 mr-1">CLAU MESTRA:</span>
+        <div id="hud-digit-1" class="digit-slot w-7 h-8 sm:w-8 sm:h-9 rounded-lg border border-slate-700 bg-slate-900 flex items-center justify-center font-mono-code font-bold text-slate-500 text-sm sm:text-base">?</div>
+        <div id="hud-digit-2" class="digit-slot w-7 h-8 sm:w-8 sm:h-9 rounded-lg border border-slate-700 bg-slate-900 flex items-center justify-center font-mono-code font-bold text-slate-500 text-sm sm:text-base">?</div>
+        <div id="hud-digit-3" class="digit-slot w-7 h-8 sm:w-8 sm:h-9 rounded-lg border border-slate-700 bg-slate-900 flex items-center justify-center font-mono-code font-bold text-slate-500 text-sm sm:text-base">?</div>
+        <div id="hud-digit-4" class="digit-slot w-7 h-8 sm:w-8 sm:h-9 rounded-lg border border-slate-700 bg-slate-900 flex items-center justify-center font-mono-code font-bold text-slate-500 text-sm sm:text-base">?</div>
+        <div id="hud-digit-5" class="digit-slot w-7 h-8 sm:w-8 sm:h-9 rounded-lg border border-slate-700 bg-slate-900 flex items-center justify-center font-mono-code font-bold text-slate-500 text-sm sm:text-base">?</div>
+        <div id="hud-digit-6" class="digit-slot w-7 h-8 sm:w-8 sm:h-9 rounded-lg border border-slate-700 bg-slate-900 flex items-center justify-center font-mono-code font-bold text-slate-500 text-sm sm:text-base">?</div>
+      </div>
+
+      <!-- Pistes, Rellotge i Botons de Control -->
+      <div class="flex items-center gap-2">
+        <div class="flex items-center gap-1.5 bg-amber-500/10 border border-amber-500/40 px-2.5 py-1.5 rounded-xl" title="Total de pistes utilitzades">
+          <i class="fa-solid fa-lightbulb text-amber-400 text-xs sm:text-sm"></i>
+          <span class="font-mono-code text-xs sm:text-sm font-bold text-amber-300" id="hud-hints-count">0</span>
+        </div>
+
+        <div id="hud-timer-box" class="flex items-center gap-1.5 bg-red-500/10 border border-red-500/40 px-2.5 sm:px-3 py-1.5 rounded-xl">
+          <i class="fa-regular fa-clock text-red-400 text-xs sm:text-sm animate-pulse"></i>
+          <span id="hud-timer" class="font-mono-code text-sm sm:text-base font-extrabold text-red-400 tracking-wider">45:00</span>
+        </div>
+
+        <div class="flex items-center gap-1">
+          <button onclick="togglePause()" class="p-2 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-600 text-slate-300 text-xs cursor-pointer" title="Pausar / Reprendre temps (Docent)">
+            <i id="icon-pause" class="fa-solid fa-pause"></i>
+          </button>
+          <button onclick="openResetModal()" class="p-2 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-600 text-slate-300 text-xs cursor-pointer" title="Reiniciar partida">
+            <i class="fa-solid fa-rotate-right"></i>
+          </button>
+          <button onclick="toggleAudio()" id="btn-audio" class="p-2 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-600 text-cyan-400 text-xs cursor-pointer" title="Activar / Silenciar efectes de so">
+            <i id="icon-audio" class="fa-solid fa-volume-high"></i>
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- ======================================================================= -->
+  <!-- NAVEGACIÓ ENTRE ELS 6 MÒDULS DE LA COMPETÈNCIA DIGITAL 4                -->
+  <!-- ======================================================================= -->
+  <nav id="modules-navbar" class="hidden max-w-6xl w-full mx-auto px-3 sm:px-6 pt-4">
+    <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2">
+      <button onclick="switchTab(1)" id="tab-btn-1" class="tab-btn p-2.5 rounded-xl border border-slate-700 bg-slate-900/80 text-left transition-all cursor-pointer">
+        <div class="flex items-center justify-between text-[11px] font-mono-code text-slate-400">
+          <span>MÒDUL 01</span>
+          <i id="tab-icon-1" class="fa-solid fa-lock text-slate-500"></i>
+        </div>
+        <div class="text-xs font-bold text-slate-200 truncate mt-0.5">1. Contrasenyes</div>
+      </button>
+
+      <button onclick="switchTab(2)" id="tab-btn-2" class="tab-btn p-2.5 rounded-xl border border-slate-700 bg-slate-900/80 text-left transition-all cursor-pointer">
+        <div class="flex items-center justify-between text-[11px] font-mono-code text-slate-400">
+          <span>MÒDUL 02</span>
+          <i id="tab-icon-2" class="fa-solid fa-lock text-slate-500"></i>
+        </div>
+        <div class="text-xs font-bold text-slate-200 truncate mt-0.5">2. Apps i Pedaços</div>
+      </button>
+
+      <button onclick="switchTab(3)" id="tab-btn-3" class="tab-btn p-2.5 rounded-xl border border-slate-700 bg-slate-900/80 text-left transition-all cursor-pointer">
+        <div class="flex items-center justify-between text-[11px] font-mono-code text-slate-400">
+          <span>MÒDUL 03</span>
+          <i id="tab-icon-3" class="fa-solid fa-lock text-slate-500"></i>
+        </div>
+        <div class="text-xs font-bold text-slate-200 truncate mt-0.5">3. Dades i RGPD</div>
+      </button>
+
+      <button onclick="switchTab(4)" id="tab-btn-4" class="tab-btn p-2.5 rounded-xl border border-slate-700 bg-slate-900/80 text-left transition-all cursor-pointer">
+        <div class="flex items-center justify-between text-[11px] font-mono-code text-slate-400">
+          <span>MÒDUL 04</span>
+          <i id="tab-icon-4" class="fa-solid fa-lock text-slate-500"></i>
+        </div>
+        <div class="text-xs font-bold text-slate-200 truncate mt-0.5">4. Identitat OSINT</div>
+      </button>
+
+      <button onclick="switchTab(5)" id="tab-btn-5" class="tab-btn p-2.5 rounded-xl border border-slate-700 bg-slate-900/80 text-left transition-all cursor-pointer">
+        <div class="flex items-center justify-between text-[11px] font-mono-code text-slate-400">
+          <span>MÒDUL 05</span>
+          <i id="tab-icon-5" class="fa-solid fa-lock text-slate-500"></i>
+        </div>
+        <div class="text-xs font-bold text-slate-200 truncate mt-0.5">5. Phishing i Xarxa</div>
+      </button>
+
+      <button onclick="switchTab(6)" id="tab-btn-6" class="tab-btn p-2.5 rounded-xl border border-slate-700 bg-slate-900/80 text-left transition-all cursor-pointer">
+        <div class="flex items-center justify-between text-[11px] font-mono-code text-slate-400">
+          <span>MÒDUL 06</span>
+          <i id="tab-icon-6" class="fa-solid fa-lock text-slate-500"></i>
+        </div>
+        <div class="text-xs font-bold text-slate-200 truncate mt-0.5">6. Salut i Eco-Tech</div>
+      </button>
+
+      <button onclick="switchTab('vault')" id="tab-btn-vault" class="tab-btn col-span-2 sm:col-span-4 lg:col-span-1 p-2.5 rounded-xl border border-cyan-500/50 bg-cyan-950/30 text-left transition-all cursor-pointer">
+        <div class="flex items-center justify-between text-[11px] font-mono-code text-cyan-400">
+          <span>FINAL</span>
+          <i class="fa-solid fa-vault text-cyan-400"></i>
+        </div>
+        <div class="text-xs font-extrabold text-cyan-300 truncate mt-0.5">Caixa Forta</div>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ======================================================================= -->
+  <!-- CONTINGUT PRINCIPAL DE LES PANTALLES                                    -->
+  <!-- ======================================================================= -->
+  <main class="flex-grow max-w-6xl w-full mx-auto px-3 sm:px-6 py-6">
+
+    <!-- --------------------------------------------------------------------- -->
+    <!-- PANTALLA 0: BRIEFING D'INICI                                          -->
+    <!-- --------------------------------------------------------------------- -->
+    <section id="screen-intro" class="screen-enter cyber-panel rounded-2xl p-6 sm:p-10 border-t-4 border-t-red-500 max-w-4xl mx-auto">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-500/15 border border-red-500/40 text-red-400 font-mono-code text-xs font-bold mb-4">
+        <i class="fa-solid fa-triangle-exclamation animate-bounce"></i>
+        ALERTA DE SEGURETAT NIVELL MÀXIM • EDICIÓ COMPLETA CD4
+      </div>
+
+      <h1 class="text-2xl sm:text-4xl font-extrabold text-white tracking-tight leading-tight mb-4">
+        SISTEMA COMPROMÈS <span class="text-cyan-400">2.0</span>
+      </h1>
+
+      <p class="text-slate-300 text-sm sm:text-base leading-relaxed mb-6">
+        Atenció, equips d'especialistes! Un ciberatac coordinat ha bloquejat els <strong>6 nodes de seguretat del centre educatiu</strong>.
+        Disposau de <strong class="text-red-400 font-mono-code">45:00 minuts</strong> per auditar cada àmbit de la
+        <span class="text-cyan-300 font-semibold">Competència Digital 4 (Seguretat)</span>, superar les dues fases de cada mòdul
+        i reunir els <strong>6 dígits</strong> que desbloquegen la Caixa Forta Mestra.
+      </p>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mb-6">
+        <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5">
+          <div class="text-cyan-400 font-mono-code text-xs font-bold">01. PROTECCIÓ TÈCNICA</div>
+          <p class="text-xs text-slate-400 mt-1">Auditoria de contrasenyes robustes, entropia i prevenció d'atacs de força bruta.</p>
+        </div>
+        <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5">
+          <div class="text-cyan-400 font-mono-code text-xs font-bold">02. PROGRAMARI I ACTUALITZACIONS</div>
+          <p class="text-xs text-slate-400 mt-1">Anàlisi de permisos abusius, troians camuflats i pedaços crítics (CVE).</p>
+        </div>
+        <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5">
+          <div class="text-cyan-400 font-mono-code text-xs font-bold">03. PRIVACITAT, RGPD I CÒPIES</div>
+          <p class="text-xs text-slate-400 mt-1">Consentiment, metadades EXIF, drets ARCO-POL i estratègia de còpies 3-2-1.</p>
+        </div>
+        <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5">
+          <div class="text-cyan-400 font-mono-code text-xs font-bold">04. IDENTITAT DIGITAL (OSINT)</div>
+          <p class="text-xs text-slate-400 mt-1">Investigació de rastres en fonts obertes i prevenció de suplantació d'identitat.</p>
+        </div>
+        <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5">
+          <div class="text-cyan-400 font-mono-code text-xs font-bold">05. COMUNICACIÓ SEGURA</div>
+          <p class="text-xs text-slate-400 mt-1">Radar anti-phishing/smishing i protocol d'actuació activa contra el ciberassetjament.</p>
+        </div>
+        <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5">
+          <div class="text-cyan-400 font-mono-code text-xs font-bold">06. BENESTAR I SOSTENIBILITAT</div>
+          <p class="text-xs text-slate-400 mt-1">Disseny persuasiu, ergonomia, neteja de petjada digital i reciclatge RAEE.</p>
+        </div>
+      </div>
+
+      <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-4 mb-6 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
+        <div class="flex-grow">
+          <label for="intro-team-name" class="block text-xs font-mono-code text-cyan-400 uppercase mb-1">
+            Identificació de l'equip d'auditors:
+          </label>
+          <input
+            id="intro-team-name"
+            type="text"
+            value="CiberGuardians"
+            maxlength="24"
+            placeholder="Escriu el nom del vostre equip..."
+            class="w-full bg-slate-900 border border-slate-700 focus:border-cyan-400 rounded-xl px-4 py-2.5 text-sm font-bold text-white outline-none"
+          />
+        </div>
+        <button
+          onclick="startGame()"
+          class="cyber-btn bg-gradient-to-r from-cyan-500 to-emerald-500 text-slate-950 font-extrabold px-7 py-3.5 rounded-xl text-sm sm:text-base flex items-center justify-center gap-2 cursor-pointer shrink-0"
+        >
+          <i class="fa-solid fa-terminal"></i>
+          INICIAR PROTOCOL DE RESCAT
+        </button>
+      </div>
+    </section>
+
+    <!-- --------------------------------------------------------------------- -->
+    <!-- MÒDUL 1: PROTECCIÓ DE DISPOSITIUS (CONTRASENYES - DÍGIT 1 = 7)         -->
+    <!-- --------------------------------------------------------------------- -->
+    <section id="screen-module-1" class="hidden screen-enter cyber-panel rounded-2xl p-5 sm:p-8 border-t-4 border-t-cyan-400">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4 mb-6">
+        <div>
+          <span class="font-mono-code text-xs text-cyan-400 uppercase">Àmbit 1 • Protecció de dispositius</span>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-white mt-0.5">Mòdul 01: Auditoria de Credencials i Entropia</h2>
+        </div>
+        <button onclick="revealHint(1)" class="px-3.5 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/50 text-amber-300 text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+          <i class="fa-solid fa-lightbulb"></i> Demanar Pista
+        </button>
+      </div>
+
+      <div id="hint-box-1" class="hidden mb-5 p-3.5 rounded-xl bg-amber-950/40 border border-amber-500/40 text-amber-200 text-xs sm:text-sm">
+        <strong><i class="fa-solid fa-circle-info mr-1"></i> Pista Tècnica:</strong> A la Fase 1A fixa't en quines claus usen noms propis, ciutats, tecles consecutives o menys de 12 caràcters. A la Fase 1B tria la frase de pas llarga que combina 4 tipus de caràcters i compta'n tots els símbols i lletres un per un.
+      </div>
+
+      <!-- FASE 1A -->
+      <div class="bg-slate-900/75 border border-slate-800 rounded-xl p-4 sm:p-5 mb-6">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="font-bold text-base text-cyan-300">Fase 1A: Diagnòstic de vulnerabilitats</h3>
+          <span id="badge-1a" class="text-xs font-mono-code px-2.5 py-0.5 rounded bg-slate-800 text-slate-400">PENDENT</span>
+        </div>
+        <p class="text-xs sm:text-sm text-slate-300 mb-4">
+          Els atacants han aconseguit rebentar 4 comptes del servidor. Assigna a cada contrasenya interceptada el <strong>motiu principal</strong> pel qual ha estat vulnerable:
+        </p>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-4">
+          <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3 flex flex-col justify-between gap-2">
+            <div class="font-mono-code text-sm font-bold text-rose-400">1. <span class="bg-slate-900 px-2 py-0.5 rounded border border-slate-700">Marc2011</span></div>
+            <select id="m1a-q1" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-200 outline-none focus:border-cyan-400">
+              <option value="">-- Selecciona la vulnerabilitat --</option>
+              <option value="personal">Conté dades personals (nom + any de naixement) i és curta</option>
+              <option value="keyboard">És un patró geomètric de tecles seguides del teclat</option>
+              <option value="dict">És una paraula de diccionari molt comuna sense majúscules ni símbols</option>
+              <option value="reuse">Reutilització de la mateixa clau en diversos serveis crítics</option>
+            </select>
+          </div>
+
+          <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3 flex flex-col justify-between gap-2">
+            <div class="font-mono-code text-sm font-bold text-rose-400">2. <span class="bg-slate-900 px-2 py-0.5 rounded border border-slate-700">qwerty1234</span></div>
+            <select id="m1a-q2" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-200 outline-none focus:border-cyan-400">
+              <option value="">-- Selecciona la vulnerabilitat --</option>
+              <option value="personal">Conté dades personals (nom + any de naixement) i és curta</option>
+              <option value="keyboard">És un patró geomètric de tecles seguides del teclat</option>
+              <option value="dict">És una paraula de diccionari molt comuna sense majúscules ni símbols</option>
+              <option value="reuse">Reutilització de la mateixa clau en diversos serveis crítics</option>
+            </select>
+          </div>
+
+          <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3 flex flex-col justify-between gap-2">
+            <div class="font-mono-code text-sm font-bold text-rose-400">3. <span class="bg-slate-900 px-2 py-0.5 rounded border border-slate-700">barcelona</span></div>
+            <select id="m1a-q3" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-200 outline-none focus:border-cyan-400">
+              <option value="">-- Selecciona la vulnerabilitat --</option>
+              <option value="personal">Conté dades personals (nom + any de naixement) i és curta</option>
+              <option value="keyboard">És un patró geomètric de tecles seguides del teclat</option>
+              <option value="dict">És una paraula de diccionari molt comuna sense majúscules ni símbols</option>
+              <option value="reuse">Reutilització de la mateixa clau en diversos serveis crítics</option>
+            </select>
+          </div>
+
+          <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3 flex flex-col justify-between gap-2">
+            <div class="font-mono-code text-sm font-bold text-rose-400">4. <span class="bg-slate-900 px-2 py-0.5 rounded border border-slate-700">Correu = Wi-Fi = Banc</span></div>
+            <select id="m1a-q4" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-200 outline-none focus:border-cyan-400">
+              <option value="">-- Selecciona la vulnerabilitat --</option>
+              <option value="personal">Conté dades personals (nom + any de naixement) i és curta</option>
+              <option value="keyboard">És un patró geomètric de tecles seguides del teclat</option>
+              <option value="dict">És una paraula de diccionari molt comuna sense majúscules ni símbols</option>
+              <option value="reuse">Reutilització de la mateixa clau en diversos serveis crítics</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div id="fb-1a" class="text-xs font-semibold hidden"></div>
+          <button onclick="checkModule1A()" class="cyber-btn bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold px-5 py-2 rounded-xl text-xs sm:text-sm cursor-pointer ml-auto">
+            Validar Diagnòstic 1A
+          </button>
+        </div>
+      </div>
+
+      <!-- FASE 1B (Bloquejada fins superar 1A) -->
+      <div id="box-1b" class="opacity-50 pointer-events-none bg-slate-900/75 border border-slate-800 rounded-xl p-4 sm:p-5 transition-all">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="font-bold text-base text-emerald-300">Fase 1B: Càlcul de la Clau Robusta (1r Dígit)</h3>
+          <span id="badge-1b" class="text-xs font-mono-code px-2.5 py-0.5 rounded bg-slate-800 text-slate-400">BLOQUEJAT</span>
+        </div>
+
+        <p class="text-xs sm:text-sm text-slate-300 mb-3">
+          De les tres candidates del gestor de contrasenyes, identifica l'única que compleix tots els criteris (mínim 12 caràcters, majúscules, minúscules, números i símbols, sense dades personals):
+        </p>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-4 font-mono-code text-xs sm:text-sm">
+          <div class="bg-slate-950 border border-slate-700 rounded-xl p-3">
+            <span class="text-slate-400 block text-[11px]">OPCIÓ ALFA</span>
+            <span class="text-amber-300 font-bold">Institut_2026</span>
+          </div>
+          <div class="bg-slate-950 border border-slate-700 rounded-xl p-3">
+            <span class="text-slate-400 block text-[11px]">OPCIÓ BETA</span>
+            <span class="text-cyan-300 font-bold">T4rdor#Pluja!Verd26</span>
+          </div>
+          <div class="bg-slate-950 border border-slate-700 rounded-xl p-3">
+            <span class="text-slate-400 block text-[11px]">OPCIÓ GAMMA</span>
+            <span class="text-amber-300 font-bold">SuperClauSecreta99</span>
+          </div>
+        </div>
+
+        <div class="bg-slate-950/90 border border-cyan-500/30 rounded-xl p-4 mb-4">
+          <p class="text-xs sm:text-sm text-slate-200 mb-3">
+            <strong>Fórmula del 1r dígit:</strong> Compta quants caràcters en total té la contrasenya segura i <strong>resta-li 12</strong>.
+          </p>
+          <div class="flex flex-wrap items-center gap-3">
+            <label for="m1b-input" class="text-xs font-mono-code text-cyan-400">1R DÍGIT:</label>
+            <input id="m1b-input" type="number" min="0" max="9" placeholder="?" class="w-20 bg-slate-900 border border-slate-600 focus:border-emerald-400 rounded-xl px-3 py-2 text-center font-mono-code font-extrabold text-lg text-white outline-none" />
+            <button onclick="checkModule1B()" class="cyber-btn bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold px-5 py-2.5 rounded-xl text-xs sm:text-sm cursor-pointer">
+              Desbloquejar 1r Dígit
+            </button>
+          </div>
+          <div id="fb-1b" class="text-xs font-semibold mt-3 hidden"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- --------------------------------------------------------------------- -->
+    <!-- MÒDUL 2: PROGRAMARI I ACTUALITZACIONS (DÍGIT 2 = 5)                   -->
+    <!-- --------------------------------------------------------------------- -->
+    <section id="screen-module-2" class="hidden screen-enter cyber-panel rounded-2xl p-5 sm:p-8 border-t-4 border-t-cyan-400">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4 mb-6">
+        <div>
+          <span class="font-mono-code text-xs text-cyan-400 uppercase">Àmbit 1 (Continuació) • Integritat del sistema</span>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-white mt-0.5">Mòdul 02: Cavalls de Troia i Actualitzacions Crítiques</h2>
+        </div>
+        <button onclick="revealHint(2)" class="px-3.5 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/50 text-amber-300 text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+          <i class="fa-solid fa-lightbulb"></i> Demanar Pista
+        </button>
+      </div>
+
+      <div id="hint-box-2" class="hidden mb-5 p-3.5 rounded-xl bg-amber-950/40 border border-amber-500/40 text-amber-200 text-xs sm:text-sm">
+        <strong><i class="fa-solid fa-circle-info mr-1"></i> Pista Tècnica:</strong> Mai instal·lis fitxers <code>.apk</code> des de bàners publicitaris ni aplicacions bàsiques (com una llanterna) que demanin llegir SMS o contactes. A la Fase 2B, multiplica el número del pedaç de seguretat (CVE) pel número de l'app espia i resta-li 5.
+      </div>
+
+      <!-- FASE 2A -->
+      <div class="bg-slate-900/75 border border-slate-800 rounded-xl p-4 sm:p-5 mb-6">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="font-bold text-base text-cyan-300">Fase 2A: Inspecció de permisos i fonts de descàrrega</h3>
+          <span id="badge-2a" class="text-xs font-mono-code px-2.5 py-0.5 rounded bg-slate-800 text-slate-400">PENDENT</span>
+        </div>
+        <p class="text-xs sm:text-sm text-slate-300 mb-4">
+          Revisa aquestes 4 aplicacions pendents d'instal·lar a les tauletes de l'aula. Indica quina és <strong>segura</strong> i quina s'ha de posar en <strong>quarantena</strong>:
+        </p>
+
+        <div class="overflow-x-auto mb-4">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-slate-950 text-slate-400 font-mono-code border-b border-slate-800">
+                <th class="p-3">CODI</th>
+                <th class="p-3">APLICACIÓ</th>
+                <th class="p-3">ORIGEN</th>
+                <th class="p-3">PERMISOS DEMANATS</th>
+                <th class="p-3">VEREDICTE</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800/80 bg-slate-950/50">
+              <tr>
+                <td class="p-3 font-mono-code font-bold text-cyan-400">APP 2</td>
+                <td class="p-3 font-semibold">Calculadora Científica</td>
+                <td class="p-3 text-emerald-400">Botiga oficial verificada</td>
+                <td class="p-3 text-slate-400">Cap permís especial</td>
+                <td class="p-3">
+                  <select id="m2a-app2" class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
+                    <option value="">-- Tria --</option>
+                    <option value="safe">Segura (Autoritzar)</option>
+                    <option value="quarantine">Perillosa (Quarantena)</option>
+                  </select>
+                </td>
+              </tr>
+              <tr>
+                <td class="p-3 font-mono-code font-bold text-cyan-400">APP 5</td>
+                <td class="p-3 font-semibold">Llanterna Ultra LED</td>
+                <td class="p-3 text-rose-400">Anunci web extern (.apk)</td>
+                <td class="p-3 text-rose-300">Contactes, GPS, SMS i micròfon</td>
+                <td class="p-3">
+                  <select id="m2a-app5" class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
+                    <option value="">-- Tria --</option>
+                    <option value="safe">Segura (Autoritzar)</option>
+                    <option value="quarantine">Perillosa (Quarantena)</option>
+                  </select>
+                </td>
+              </tr>
+              <tr>
+                <td class="p-3 font-mono-code font-bold text-cyan-400">APP 7</td>
+                <td class="p-3 font-semibold">Joc Gratis Sense Anuncis</td>
+                <td class="p-3 text-rose-400">Enllaç de xat desconegut</td>
+                <td class="p-3 text-rose-300">Administrador del dispositiu i arxius</td>
+                <td class="p-3">
+                  <select id="m2a-app7" class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
+                    <option value="">-- Tria --</option>
+                    <option value="safe">Segura (Autoritzar)</option>
+                    <option value="quarantine">Perillosa (Quarantena)</option>
+                  </select>
+                </td>
+              </tr>
+              <tr>
+                <td class="p-3 font-mono-code font-bold text-cyan-400">APP 9</td>
+                <td class="p-3 font-semibold">Diccionari Català IEC</td>
+                <td class="p-3 text-emerald-400">Botiga oficial verificada</td>
+                <td class="p-3 text-slate-400">Emmagatzematge de diccionaris offline</td>
+                <td class="p-3">
+                  <select id="m2a-app9" class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
+                    <option value="">-- Tria --</option>
+                    <option value="safe">Segura (Autoritzar)</option>
+                    <option value="quarantine">Perillosa (Quarantena)</option>
+                  </select>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div id="fb-2a" class="text-xs font-semibold hidden"></div>
+          <button onclick="checkModule2A()" class="cyber-btn bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold px-5 py-2 rounded-xl text-xs sm:text-sm cursor-pointer ml-auto">
+            Aplicar Quarantena 2A
+          </button>
+        </div>
+      </div>
+
+      <!-- FASE 2B -->
+      <div id="box-2b" class="opacity-50 pointer-events-none bg-slate-900/75 border border-slate-800 rounded-xl p-4 sm:p-5 transition-all">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="font-bold text-base text-emerald-300">Fase 2B: Registre d'Actualitzacions del Sistema (2n Dígit)</h3>
+          <span id="badge-2b" class="text-xs font-mono-code px-2.5 py-0.5 rounded bg-slate-800 text-slate-400">BLOQUEJAT</span>
+        </div>
+
+        <p class="text-xs sm:text-sm text-slate-300 mb-3">
+          L'atacant ha entrat aprofitant una vulnerabilitat coneguda que no estava actualitzada. Observa els 4 avisos del sistema:
+        </p>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 mb-4 text-xs">
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
+            <strong class="text-cyan-400 font-mono-code">AVÍS 1:</strong> Nou paquet de fons de pantalla animats per a l'escriptori.
+          </div>
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
+            <strong class="text-cyan-400 font-mono-code">AVÍS 2:</strong> Pedaç crític de seguretat del Sistema Operatiu (tanca vulnerabilitat CVE-2026 d'accés remot).
+          </div>
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
+            <strong class="text-cyan-400 font-mono-code">AVÍS 3:</strong> Actualització estètica de les icones de la barra de tasques.
+          </div>
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
+            <strong class="text-cyan-400 font-mono-code">AVÍS 4:</strong> Oferta promocional d'un joc de curses en línia.
+          </div>
+        </div>
+
+        <div class="bg-slate-950/90 border border-cyan-500/30 rounded-xl p-4">
+          <p class="text-xs sm:text-sm text-slate-200 mb-3">
+            <strong>Fórmula del 2n dígit:</strong> Multiplica el <strong>número de l'avís tècnic crític</strong> pel <strong>número de la Llanterna espia (APP ?)</strong> de la fase anterior, i al resultat <strong>resta-li 5</strong>.
+          </p>
+          <div class="flex flex-wrap items-center gap-3">
+            <label for="m2b-input" class="text-xs font-mono-code text-cyan-400">2N DÍGIT:</label>
+            <input id="m2b-input" type="number" min="0" max="9" placeholder="?" class="w-20 bg-slate-900 border border-slate-600 focus:border-emerald-400 rounded-xl px-3 py-2 text-center font-mono-code font-extrabold text-lg text-white outline-none" />
+            <button onclick="checkModule2B()" class="cyber-btn bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold px-5 py-2.5 rounded-xl text-xs sm:text-sm cursor-pointer">
+              Desbloquejar 2n Dígit
+            </button>
+          </div>
+          <div id="fb-2b" class="text-xs font-semibold mt-3 hidden"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- --------------------------------------------------------------------- -->
+    <!-- MÒDUL 3: PROTECCIÓ DE DADES, PRIVACITAT I CÒPIES (DÍGIT 3 = 4)        -->
+    <!-- --------------------------------------------------------------------- -->
+    <section id="screen-module-3" class="hidden screen-enter cyber-panel rounded-2xl p-5 sm:p-8 border-t-4 border-t-cyan-400">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4 mb-6">
+        <div>
+          <span class="font-mono-code text-xs text-cyan-400 uppercase">Àmbit 2 • Protecció de dades personals i privacitat</span>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-white mt-0.5">Mòdul 03: Auditoria RGPD, Drets Digitals i Còpies 3-2-1</h2>
+        </div>
+        <button onclick="revealHint(3)" class="px-3.5 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/50 text-amber-300 text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+          <i class="fa-solid fa-lightbulb"></i> Demanar Pista
+        </button>
+      </div>
+
+      <div id="hint-box-3" class="hidden mb-5 p-3.5 rounded-xl bg-amber-950/40 border border-amber-500/40 text-amber-200 text-xs sm:text-sm">
+        <strong><i class="fa-solid fa-circle-info mr-1"></i> Pista Tècnica:</strong> La imatge de menors sense permís vulnera el dret a la pròpia imatge (consentiment). Les fotos amb mòbil guarden coordenades GPS ocultes (metadades EXIF). A la Fase 3B, el dret a esborrar dades caducades és el <strong>Dret de Supressió (Oblit)</strong> i la regla de còpies és <strong>3 - 2 - 1</strong>.
+      </div>
+
+      <!-- FASE 3A -->
+      <div class="bg-slate-900/75 border border-slate-800 rounded-xl p-4 sm:p-5 mb-6">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="font-bold text-base text-cyan-300">Fase 3A: Control de fugues de dades i privacitat</h3>
+          <span id="badge-3a" class="text-xs font-mono-code px-2.5 py-0.5 rounded bg-slate-800 text-slate-400">PENDENT</span>
+        </div>
+        <p class="text-xs sm:text-sm text-slate-300 mb-4">
+          Abans de publicar material del centre al web públic, resol aquestes 3 incidències de privacitat:
+        </p>
+
+        <div class="space-y-3 mb-4">
+          <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div class="text-xs sm:text-sm">
+              <span class="text-rose-400 font-bold">Incidència 1:</span> Un alumne vol pujar una foto de grup de l'excursió on surten cares de companys sense haver-los demanat permís.
+            </div>
+            <select id="m3a-q1" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white shrink-0">
+              <option value="">-- Acció correcta --</option>
+              <option value="consent">No publicar-la sense el consentiment explícit de les persones/famílies</option>
+              <option value="filter">Posar-hi un filtre en blanc i negre i publicar-la igualment</option>
+              <option value="tag">Etiquetar-los a tots perquè ho vegin</option>
+            </select>
+          </div>
+
+          <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div class="text-xs sm:text-sm">
+              <span class="text-rose-400 font-bold">Incidència 2:</span> Una fotografia original feta amb el mòbil incorpora informació oculta amb l'hora exacta i les coordenades GPS del pati.
+            </div>
+            <select id="m3a-q2" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white shrink-0">
+              <option value="">-- Acció correcta --</option>
+              <option value="exif">Eliminar les metadades EXIF de geolocalització abans de compartir-la</option>
+              <option value="zoom">Fer zoom a la imatge per canviar-ne la mida</option>
+              <option value="rename">Canviar el nom de l'arxiu a "foto_final.jpg"</option>
+            </select>
+          </div>
+
+          <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div class="text-xs sm:text-sm">
+              <span class="text-rose-400 font-bold">Incidència 3:</span> Un formulari d'inscripció a un torneig d'escacs de l'institut demana el DNI dels pares, el grup sanguini i l'adreça postal.
+            </div>
+            <select id="m3a-q3" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white shrink-0">
+              <option value="">-- Acció correcta --</option>
+              <option value="min">Aplicar el principi de minimització: demanar només el nom i el curs</option>
+              <option value="all">Omplir-ho tot perquè com més dades millor</option>
+              <option value="public">Publicar el full de respostes en obert al web</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div id="fb-3a" class="text-xs font-semibold hidden"></div>
+          <button onclick="checkModule3A()" class="cyber-btn bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold px-5 py-2 rounded-xl text-xs sm:text-sm cursor-pointer ml-auto">
+            Certificar Privacitat 3A
+          </button>
+        </div>
+      </div>
+
+      <!-- FASE 3B -->
+      <div id="box-3b" class="opacity-50 pointer-events-none bg-slate-900/75 border border-slate-800 rounded-xl p-4 sm:p-5 transition-all">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="font-bold text-base text-emerald-300">Fase 3B: Drets Digitals i Regla de Còpies 3-2-1 (3r Dígit)</h3>
+          <span id="badge-3b" class="text-xs font-mono-code px-2.5 py-0.5 rounded bg-slate-800 text-slate-400">BLOQUEJAT</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-3.5">
+            <label for="m3b-right" class="block text-xs font-bold text-cyan-300 mb-2">
+              1. Quin dret digital permet exigir a una plataforma que esborri definitivament les teves dades personals quan ja no són necessàries?
+            </label>
+            <select id="m3b-right" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white">
+              <option value="">-- Selecciona el dret RGPD --</option>
+              <option value="port">Dret de portabilitat de dades</option>
+              <option value="forget">Dret de supressió (o dret a l'oblit)</option>
+              <option value="access">Dret d'accés a la informació</option>
+            </select>
+          </div>
+
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-3.5">
+            <span class="block text-xs font-bold text-cyan-300 mb-2">
+              2. Completa la regla internacional de còpies de seguretat (X - Y - Z):
+            </span>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              Tenir almenys <input id="m3b-x" type="number" min="0" max="9" class="w-11 bg-slate-900 border border-cyan-500/50 rounded text-center font-mono-code font-bold text-white py-0.5" /> còpies totals,
+              en <input id="m3b-y" type="number" min="0" max="9" class="w-11 bg-slate-900 border border-cyan-500/50 rounded text-center font-mono-code font-bold text-white py-0.5" /> suports diferents,
+              i <input id="m3b-z" type="number" min="0" max="9" class="w-11 bg-slate-900 border border-cyan-500/50 rounded text-center font-mono-code font-bold text-white py-0.5" /> fora de l'edifici/al núvol.
+            </p>
+          </div>
+        </div>
+
+        <div class="bg-slate-950/90 border border-cyan-500/30 rounded-xl p-4">
+          <p class="text-xs sm:text-sm text-slate-200 mb-3">
+            <strong>Fórmula del 3r dígit:</strong> Calcula <code class="text-cyan-300">(X + Y) - Z</code> amb els tres valors de la regla de seguretat.
+          </p>
+          <div class="flex flex-wrap items-center gap-3">
+            <label for="m3b-input" class="text-xs font-mono-code text-cyan-400">3R DÍGIT:</label>
+            <input id="m3b-input" type="number" min="0" max="9" placeholder="?" class="w-20 bg-slate-900 border border-slate-600 focus:border-emerald-400 rounded-xl px-3 py-2 text-center font-mono-code font-extrabold text-lg text-white outline-none" />
+            <button onclick="checkModule3B()" class="cyber-btn bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold px-5 py-2.5 rounded-xl text-xs sm:text-sm cursor-pointer">
+              Desbloquejar 3r Dígit
+            </button>
+          </div>
+          <div id="fb-3b" class="text-xs font-semibold mt-3 hidden"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- --------------------------------------------------------------------- -->
+    <!-- MÒDUL 4: IDENTITAT DIGITAL I OSINT (DÍGIT 4 = 2)                      -->
+    <!-- --------------------------------------------------------------------- -->
+    <section id="screen-module-4" class="hidden screen-enter cyber-panel rounded-2xl p-5 sm:p-8 border-t-4 border-t-cyan-400">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4 mb-6">
+        <div>
+          <span class="font-mono-code text-xs text-cyan-400 uppercase">Àmbit 3 • Identitat digital i petjada</span>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-white mt-0.5">Mòdul 04: Investigació OSINT de la Petjada Digital</h2>
+        </div>
+        <button onclick="revealHint(4)" class="px-3.5 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/50 text-amber-300 text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+          <i class="fa-solid fa-lightbulb"></i> Demanar Pista
+        </button>
+      </div>
+
+      <div id="hint-box-4" class="hidden mb-5 p-3.5 rounded-xl bg-amber-950/40 border border-amber-500/40 text-amber-200 text-xs sm:text-sm">
+        <strong><i class="fa-solid fa-circle-info mr-1"></i> Pista Tècnica:</strong> Clica damunt de les 4 publicacions arriscades del mur d'en <code>@alex_gamer09</code> (la ubicació de l'institut, el nom de la mascota que sol ser pregunta de seguretat, la foto de la targeta/dorsal i el comentari ofensiu públic). A la Fase 4B, un compte suplantat es denuncia des de la plataforma oficial i s'avisa els contactes.
+      </div>
+
+      <!-- FASE 4A -->
+      <div class="bg-slate-900/75 border border-slate-800 rounded-xl p-4 sm:p-5 mb-6">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="font-bold text-base text-cyan-300">Fase 4A: Rastreig de vulnerabilitats en un perfil públic</h3>
+          <span id="badge-4a" class="text-xs font-mono-code px-2.5 py-0.5 rounded bg-slate-800 text-slate-400">0 / 4 PISTES TROBADES</span>
+        </div>
+        <p class="text-xs sm:text-sm text-slate-300 mb-4">
+          Un ciberdelinqüent ha aconseguit suplantar la identitat d'un alumne analitzant el seu perfil públic. <strong>Fes clic damunt les 4 publicacions o dades exposades</strong> que comprometen la seva seguretat o reputació digital (n'hi ha 2 que són innòcues):
+        </p>
+
+        <!-- Simulació de perfil social -->
+        <div class="bg-slate-950 border border-slate-700 rounded-2xl p-4 mb-4">
+          <div class="flex items-center gap-3 border-b border-slate-800 pb-3 mb-3">
+            <div class="w-11 h-11 rounded-full bg-cyan-500/20 border border-cyan-400 flex items-center justify-center text-cyan-300 font-bold">AG</div>
+            <div>
+              <div class="font-bold text-sm text-white">@alex_gamer09 <span class="text-[11px] font-mono-code text-emerald-400 ml-1">[PERFIL PÚBLIC]</span></div>
+              <div class="text-xs text-slate-400">Bio: M'agrada el bàsquet i programar videojocs</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs">
+            <div onclick="toggleOsintClue(this, true)" data-clue="1" class="osint-clue border border-slate-800 bg-slate-900/70 rounded-xl p-3">
+              <div class="font-mono-code text-[10px] text-slate-400 mb-1">POST #1 • FA 2 HORES</div>
+              "Entrenant cada dimarts i dijous de 17:30 a 19:00 al Pavelló Nord al costat de l'INS Montserrat! Tornant sol cap a casa."
+            </div>
+
+            <div onclick="toggleOsintClue(this, false)" data-clue="safe1" class="osint-clue border border-slate-800 bg-slate-900/70 rounded-xl p-3">
+              <div class="font-mono-code text-[10px] text-slate-400 mb-1">POST #2 • AHIR</div>
+              "Quina gran partida d'escacs hem jugat avui al pati! Felicitats a l'equip guanyador."
+            </div>
+
+            <div onclick="toggleOsintClue(this, true)" data-clue="2" class="osint-clue border border-slate-800 bg-slate-900/70 rounded-xl p-3">
+              <div class="font-mono-code text-[10px] text-slate-400 mb-1">POST #3 • FA 4 DIES</div>
+              "Feliç aniversari al meu gosset <strong>Toby</strong>! El meu millor amic des del 2015 (i la resposta a totes les meves preguntes secretes)."
+            </div>
+
+            <div onclick="toggleOsintClue(this, true)" data-clue="3" class="osint-clue border border-slate-800 bg-slate-900/70 rounded-xl p-3">
+              <div class="font-mono-code text-[10px] text-slate-400 mb-1">POST #4 • FA 1 SETMANA</div>
+              "Ja tinc el meu nou carnet d'estudiant i l'abonament del transport! [Foto on es llegeix clarament el DNI i l'adreça del domicili]"
+            </div>
+
+            <div onclick="toggleOsintClue(this, false)" data-clue="safe2" class="osint-clue border border-slate-800 bg-slate-900/70 rounded-xl p-3">
+              <div class="font-mono-code text-[10px] text-slate-400 mb-1">POST #5 • FA 2 SETMANES</div>
+              "Recomano molt aquest llibre de ciència-ficció sobre intel·ligència artificial que estic llegint."
+            </div>
+
+            <div onclick="toggleOsintClue(this, true)" data-clue="4" class="osint-clue border border-slate-800 bg-slate-900/70 rounded-xl p-3">
+              <div class="font-mono-code text-[10px] text-slate-400 mb-1">COMENTARI ANTIC • FA 1 ANY</div>
+              "Aquest professor és un inútil, tant de bo li punxin les rodes del cotxe..." (Publicat en obert amb nom i cognoms reals).
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div id="fb-4a" class="text-xs font-semibold text-slate-400">Pistes seleccionades: <strong id="m4-clues-counter" class="text-cyan-300">0 / 4</strong></div>
+          <button onclick="checkModule4A()" class="cyber-btn bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold px-5 py-2 rounded-xl text-xs sm:text-sm cursor-pointer ml-auto">
+            Confirmar Informe OSINT 4A
+          </button>
+        </div>
+      </div>
+
+      <!-- FASE 4B -->
+      <div id="box-4b" class="opacity-50 pointer-events-none bg-slate-900/75 border border-slate-800 rounded-xl p-4 sm:p-5 transition-all">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="font-bold text-base text-emerald-300">Fase 4B: Protocol davant Suplantació d'Identitat (4t Dígit)</h3>
+          <span id="badge-4b" class="text-xs font-mono-code px-2.5 py-0.5 rounded bg-slate-800 text-slate-400">BLOQUEJAT</span>
+        </div>
+
+        <p class="text-xs sm:text-sm text-slate-300 mb-3">
+          Algú ha creat un perfil fals amb les fotos de l'Àlex per demanar diners als seus amics. Quina és l'actuació correcta?
+        </p>
+
+        <div class="mb-4">
+          <select id="m4b-action" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-white">
+            <option value="">-- Selecciona el protocol d'actuació --</option>
+            <option value="1">1. Pagar els diners que demana l'impostor perquè esborri el compte</option>
+            <option value="2">2. Recollir captures de prova, denunciar el compte per suplantació a la xarxa social, avisar els contactes i informar una persona adulta/tutora</option>
+            <option value="3">3. Crear un altre compte fals per insultar l'impostor públicament</option>
+            <option value="4">4. Ignorar-ho durant uns mesos perquè ja s'esborrarà sol</option>
+          </select>
+        </div>
+
+        <div class="bg-slate-950/90 border border-cyan-500/30 rounded-xl p-4">
+          <p class="text-xs sm:text-sm text-slate-200 mb-3">
+            <strong>Fórmula del 4t dígit:</strong> Introdueix el <strong>número de l'opció correcta</strong> del protocol anterior.
+          </p>
+          <div class="flex flex-wrap items-center gap-3">
+            <label for="m4b-input" class="text-xs font-mono-code text-cyan-400">4T DÍGIT:</label>
+            <input id="m4b-input" type="number" min="0" max="9" placeholder="?" class="w-20 bg-slate-900 border border-slate-600 focus:border-emerald-400 rounded-xl px-3 py-2 text-center font-mono-code font-extrabold text-lg text-white outline-none" />
+            <button onclick="checkModule4B()" class="cyber-btn bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold px-5 py-2.5 rounded-xl text-xs sm:text-sm cursor-pointer">
+              Desbloquejar 4t Dígit
+            </button>
+          </div>
+          <div id="fb-4b" class="text-xs font-semibold mt-3 hidden"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- --------------------------------------------------------------------- -->
+    <!-- MÒDUL 5: SEGURETAT EN LA COMUNICACIÓ (DÍGIT 5 = 8)                    -->
+    <!-- --------------------------------------------------------------------- -->
+    <section id="screen-module-5" class="hidden screen-enter cyber-panel rounded-2xl p-5 sm:p-8 border-t-4 border-t-cyan-400">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4 mb-6">
+        <div>
+          <span class="font-mono-code text-xs text-cyan-400 uppercase">Àmbit 5 • Seguretat en la comunicació</span>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-white mt-0.5">Mòdul 05: Radar Anti-Phishing i Espectador Actiu</h2>
+        </div>
+        <button onclick="revealHint(5)" class="px-3.5 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/50 text-amber-300 text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+          <i class="fa-solid fa-lightbulb"></i> Demanar Pista
+        </button>
+      </div>
+
+      <div id="hint-box-5" class="hidden mb-5 p-3.5 rounded-xl bg-amber-950/40 border border-amber-500/40 text-amber-200 text-xs sm:text-sm">
+        <strong><i class="fa-solid fa-circle-info mr-1"></i> Pista Tècnica:</strong> Fixa't en els dominis falsos (<code>correos-paquet-urgencia.xyz</code> o <code>xtec-suport-compte.net</code>) i en la falsa urgència. A la Fase 5B, l'ordre lògic d'actuació davant el ciberassetjament és: 1r Aturar la difusió, 2n Guardar proves, 3r Donar suport a la víctima i 4t Comunicar-ho a un adult/centre.
+      </div>
+
+      <!-- FASE 5A -->
+      <div class="bg-slate-900/75 border border-slate-800 rounded-xl p-4 sm:p-5 mb-6">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="font-bold text-base text-cyan-300">Fase 5A: Detecció d'enganys digitals (Phishing i Smishing)</h3>
+          <span id="badge-5a" class="text-xs font-mono-code px-2.5 py-0.5 rounded bg-slate-800 text-slate-400">PENDENT</span>
+        </div>
+        <p class="text-xs sm:text-sm text-slate-300 mb-4">
+          Classifica aquestes 3 comunicacions rebudes als dispositius de l'aula:
+        </p>
+
+        <div class="space-y-3 mb-4 text-xs">
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div>
+              <span class="font-mono-code text-amber-400 font-bold">[SMS REBUT]</span>
+              <p class="text-slate-200 mt-1">"CORREUS: El teu paquet està retingut per falta de taxes (1,99 €). Paga en menys de 2 hores o es retornarà: <u>http://correos-paquet-urgencia.xyz</u>"</p>
+            </div>
+            <select id="m5a-q1" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white shrink-0">
+              <option value="">-- Classifica --</option>
+              <option value="smishing">Frau (Smishing per enllaç fals i urgència)</option>
+              <option value="legit">Missatge legítim i segur</option>
+            </select>
+          </div>
+
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div>
+              <span class="font-mono-code text-cyan-400 font-bold">[CORREU ELECTRÒNIC]</span>
+              <p class="text-slate-200 mt-1">Remitent: <code>suport@xtec-verificacio-compte.net</code> — "El teu compte educatiu es tancarà avui. Respon aquest correu amb la teva contrasenya actual."</p>
+            </div>
+            <select id="m5a-q2" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white shrink-0">
+              <option value="">-- Classifica --</option>
+              <option value="phishing">Frau (Phishing: domini fals i petició de clau)</option>
+              <option value="legit">Missatge legítim i segur</option>
+            </select>
+          </div>
+
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div>
+              <span class="font-mono-code text-emerald-400 font-bold">[AVÍS PLATAFORMA OFICIAL]</span>
+              <p class="text-slate-200 mt-1">Notificació dins de l'entorn virtual d'aprenentatge oficial del centre recordant el lliurament d'una tasca sense enllaços externs ni petició de dades.</p>
+            </div>
+            <select id="m5a-q3" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white shrink-0">
+              <option value="">-- Classifica --</option>
+              <option value="phishing">Frau (Phishing)</option>
+              <option value="legit">Comunicació legítima i segura</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div id="fb-5a" class="text-xs font-semibold hidden"></div>
+          <button onclick="checkModule5A()" class="cyber-btn bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold px-5 py-2 rounded-xl text-xs sm:text-sm cursor-pointer ml-auto">
+            Filtrar Comunicacions 5A
+          </button>
+        </div>
+      </div>
+
+      <!-- FASE 5B -->
+      <div id="box-5b" class="opacity-50 pointer-events-none bg-slate-900/75 border border-slate-800 rounded-xl p-4 sm:p-5 transition-all">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="font-bold text-base text-emerald-300">Fase 5B: Protocol d'Espectador Actiu contra el Ciberassetjament (5è Dígit)</h3>
+          <span id="badge-5b" class="text-xs font-mono-code px-2.5 py-0.5 rounded bg-slate-800 text-slate-400">BLOQUEJAT</span>
+        </div>
+
+        <p class="text-xs sm:text-sm text-slate-300 mb-3">
+          En un grup de missatgeria comencen a difondre un mem humiliant d'un company de classe. Ordena del <strong>1 al 4</strong> els passos d'actuació responsable:
+        </p>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-4 text-xs">
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 flex items-center justify-between gap-2">
+            <span><strong>A.</strong> No reenviar el mem, no riure's i tallar la cadena al xat.</span>
+            <select id="m5b-stepA" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 font-mono-code text-white">
+              <option value="">Ordre</option>
+              <option value="1">Pas 1</option>
+              <option value="2">Pas 2</option>
+              <option value="3">Pas 3</option>
+              <option value="4">Pas 4</option>
+            </select>
+          </div>
+
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 flex items-center justify-between gap-2">
+            <span><strong>B.</strong> Fer captures de pantalla per conservar evidències.</span>
+            <select id="m5b-stepB" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 font-mono-code text-white">
+              <option value="">Ordre</option>
+              <option value="1">Pas 1</option>
+              <option value="2">Pas 2</option>
+              <option value="3">Pas 3</option>
+              <option value="4">Pas 4</option>
+            </select>
+          </div>
+
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 flex items-center justify-between gap-2">
+            <span><strong>C.</strong> Escriure en privat a la víctima per mostrar-li suport.</span>
+            <select id="m5b-stepC" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 font-mono-code text-white">
+              <option value="">Ordre</option>
+              <option value="1">Pas 1</option>
+              <option value="2">Pas 2</option>
+              <option value="3">Pas 3</option>
+              <option value="4">Pas 4</option>
+            </select>
+          </div>
+
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 flex items-center justify-between gap-2">
+            <span><strong>D.</strong> Comunicar la situació al tutor/a, família o bústia de convivència.</span>
+            <select id="m5b-stepD" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 font-mono-code text-white">
+              <option value="">Ordre</option>
+              <option value="1">Pas 1</option>
+              <option value="2">Pas 2</option>
+              <option value="3">Pas 3</option>
+              <option value="4">Pas 4</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="bg-slate-950/90 border border-cyan-500/30 rounded-xl p-4">
+          <p class="text-xs sm:text-sm text-slate-200 mb-3">
+            <strong>Fórmula del 5è dígit:</strong> Suma els números d'ordre dels dos darrers passos (<code class="text-cyan-300">Pas C + Pas D</code>) i <strong>suma-li 1</strong>.
+          </p>
+          <div class="flex flex-wrap items-center gap-3">
+            <label for="m5b-input" class="text-xs font-mono-code text-cyan-400">5È DÍGIT:</label>
+            <input id="m5b-input" type="number" min="0" max="9" placeholder="?" class="w-20 bg-slate-900 border border-slate-600 focus:border-emerald-400 rounded-xl px-3 py-2 text-center font-mono-code font-extrabold text-lg text-white outline-none" />
+            <button onclick="checkModule5B()" class="cyber-btn bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold px-5 py-2.5 rounded-xl text-xs sm:text-sm cursor-pointer">
+              Desbloquejar 5è Dígit
+            </button>
+          </div>
+          <div id="fb-5b" class="text-xs font-semibold mt-3 hidden"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- --------------------------------------------------------------------- -->
+    <!-- MÒDUL 6: SALUT, BENESTAR I SOSTENIBILITAT (DÍGIT 6 = 3)               -->
+    <!-- --------------------------------------------------------------------- -->
+    <section id="screen-module-6" class="hidden screen-enter cyber-panel rounded-2xl p-5 sm:p-8 border-t-4 border-t-cyan-400">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4 mb-6">
+        <div>
+          <span class="font-mono-code text-xs text-cyan-400 uppercase">Àmbits 4 i 6 • Benestar digital i medi ambient</span>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-white mt-0.5">Mòdul 06: Benestar Digital i Sostenibilitat Tecnològica</h2>
+        </div>
+        <button onclick="revealHint(6)" class="px-3.5 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/50 text-amber-300 text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+          <i class="fa-solid fa-lightbulb"></i> Demanar Pista
+        </button>
+      </div>
+
+      <div id="hint-box-6" class="hidden mb-5 p-3.5 rounded-xl bg-amber-950/40 border border-amber-500/40 text-amber-200 text-xs sm:text-sm">
+        <strong><i class="fa-solid fa-circle-info mr-1"></i> Pista Tècnica:</strong> Les 3 mesures saludables són: la regla visual <strong>20-20-20</strong>, desactivar les notificacions/reproducció automàtica i evitar les pantalles abans de dormir. A la Fase 6B, els aparells avariats van a un <strong>punt verd / deixalleria RAEE</strong>, mai al contenidor groc de plàstics.
+      </div>
+
+      <!-- FASE 6A -->
+      <div class="bg-slate-900/75 border border-slate-800 rounded-xl p-4 sm:p-5 mb-6">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="font-bold text-base text-cyan-300">Fase 6A: Configuració del Mode Benestar i Ergonomia</h3>
+          <span id="badge-6a" class="text-xs font-mono-code px-2.5 py-0.5 rounded bg-slate-800 text-slate-400">PENDENT</span>
+        </div>
+        <p class="text-sm text-slate-300 mb-4">
+          Marca únicament les <strong>3 mesures saludables</strong> per combatre el disseny persuasiu de les apps i protegir la salut visual i postural (descarta els hàbits perjudicials):
+        </p>
+
+        <div id="m6-checks-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-4">
+          <label class="flex items-start gap-3 bg-slate-950 border border-slate-800 rounded-xl p-3.5 cursor-pointer hover:border-cyan-500/50">
+            <input type="checkbox" id="m6-chk-1" class="mt-0.5 accent-cyan-400 w-4 h-4" />
+            <span class="text-xs text-slate-200">Aplicar la <strong>regla 20-20-20</strong>: cada 20 minuts mirar un punt a 6 metres (20 peus) durant 20 segons per descansar la vista.</span>
+          </label>
+
+          <label class="flex items-start gap-3 bg-slate-950 border border-slate-800 rounded-xl p-3.5 cursor-pointer hover:border-cyan-500/50">
+            <input type="checkbox" id="m6-chk-2" class="mt-0.5 accent-cyan-400 w-4 h-4" />
+            <span class="text-xs text-slate-200">Mantenir activada la reproducció automàtica i l'scroll infinit per aprofitar al màxim el temps lliure.</span>
+          </label>
+
+          <label class="flex items-start gap-3 bg-slate-950 border border-slate-800 rounded-xl p-3.5 cursor-pointer hover:border-cyan-500/50">
+            <input type="checkbox" id="m6-chk-3" class="mt-0.5 accent-cyan-400 w-4 h-4" />
+            <span class="text-xs text-slate-200">Desactivar notificacions no humanes i activar el mode descans/escala de grisos 1 hora abans d'anar a dormir.</span>
+          </label>
+
+          <label class="flex items-start gap-3 bg-slate-950 border border-slate-800 rounded-xl p-3.5 cursor-pointer hover:border-cyan-500/50">
+            <input type="checkbox" id="m6-chk-4" class="mt-0.5 accent-cyan-400 w-4 h-4" />
+            <span class="text-xs text-slate-200">Col·locar la part superior de la pantalla a l'alçada dels ulls amb bona il·luminació ambiental i esquena recta.</span>
+          </label>
+
+          <label class="flex items-start gap-3 bg-slate-950 border border-slate-800 rounded-xl p-3.5 cursor-pointer hover:border-cyan-500/50">
+            <input type="checkbox" id="m6-chk-5" class="mt-0.5 accent-cyan-400 w-4 h-4" />
+            <span class="text-xs text-slate-200">Fer servir el mòbil a les fosques al llit amb la brillantor al 100% per llegir millor.</span>
+          </label>
+
+          <label class="flex items-start gap-3 bg-slate-950 border border-slate-800 rounded-xl p-3.5 cursor-pointer hover:border-cyan-500/50">
+            <input type="checkbox" id="m6-chk-6" class="mt-0.5 accent-cyan-400 w-4 h-4" />
+            <span class="text-xs text-slate-200">Connectar-se immediatament cada vegada que sona una alerta d'una ratxa (streak) d'una xarxa social.</span>
+          </label>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div id="fb-6a" class="text-xs font-semibold hidden"></div>
+          <button onclick="checkModule6A()" class="cyber-btn bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold px-5 py-2 rounded-xl text-xs sm:text-sm cursor-pointer ml-auto">
+            Activar Mode Benestar 6A
+          </button>
+        </div>
+      </div>
+
+      <!-- FASE 6B -->
+      <div id="box-6b" class="opacity-50 pointer-events-none bg-slate-900/75 border border-slate-800 rounded-xl p-4 sm:p-5 transition-all">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="font-bold text-base text-emerald-300">Fase 6B: Sostenibilitat i Gestió de Residus Electrònics (6è Dígit)</h3>
+          <span id="badge-6b" class="text-xs font-mono-code px-2.5 py-0.5 rounded bg-slate-800 text-slate-400">BLOQUEJAT</span>
+        </div>
+
+        <p class="text-xs sm:text-sm text-slate-300 mb-3">
+          Respon aquestes 3 decisions d'impacte ecològic digital:
+        </p>
+
+        <div class="space-y-3 mb-4 text-xs">
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 flex flex-col md:flex-row md:items-center justify-between gap-2">
+            <span>1. On s'ha de portar una tauleta o bateria inflada que ja no funciona?</span>
+            <select id="m6b-q1" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-white">
+              <option value="">-- Tria destinació --</option>
+              <option value="raee">A un Punt Verd / Deixalleria de residus RAEE</option>
+              <option value="yellow">Al contenidor groc d'envasos de plàstic</option>
+              <option value="grey">Al contenidor de rebuig normal</option>
+            </select>
+          </div>
+
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 flex flex-col md:flex-row md:items-center justify-between gap-2">
+            <span>2. Quina acció redueix l'empremta de carboni dels servidors al núvol?</span>
+            <select id="m6b-q2" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-white">
+              <option value="">-- Tria acció --</option>
+              <option value="clean">Esborrar correus antics amb adjunts pesants i arxius duplicats al núvol</option>
+              <option value="4k">Reproduir música en vídeo 4K de fons sense mirar la pantalla</option>
+              <option value="buy">Canviar de mòbil cada any encara que funcioni bé</option>
+            </select>
+          </div>
+
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 flex flex-col md:flex-row md:items-center justify-between gap-2">
+            <span>3. Com allarguem la vida útil dels ordinadors de l'aula?</span>
+            <select id="m6b-q3" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-white">
+              <option value="">-- Tria acció --</option>
+              <option value="reuse">Manteniment periòdic, reparació i instal·lació de sistemes lleugers</option>
+              <option value="trash">Llençar-los quan s'omple el disc dur</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="bg-slate-950/90 border border-cyan-500/30 rounded-xl p-4">
+          <p class="text-xs sm:text-sm text-slate-200 mb-3">
+            <strong>Fórmula del 6è dígit:</strong> Quantes mesures saludables has marcat a la Fase 6A? Aquest número és el <strong>6è i últim dígit</strong> del codi mestre.
+          </p>
+          <div class="flex flex-wrap items-center gap-3">
+            <label for="m6b-input" class="text-xs font-mono-code text-cyan-400">6È DÍGIT:</label>
+            <input id="m6b-input" type="number" min="0" max="9" placeholder="?" class="w-20 bg-slate-900 border border-slate-600 focus:border-emerald-400 rounded-xl px-3 py-2 text-center font-mono-code font-extrabold text-lg text-white outline-none" />
+            <button onclick="checkModule6B()" class="cyber-btn bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold px-5 py-2.5 rounded-xl text-xs sm:text-sm cursor-pointer">
+              Desbloquejar 6è Dígit
+            </button>
+          </div>
+          <div id="fb-6b" class="text-xs font-semibold mt-3 hidden"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- --------------------------------------------------------------------- -->
+    <!-- PANTALLA FINAL: CAIXA FORTA MESTRA (7 - 5 - 4 - 2 - 8 - 3)             -->
+    <!-- --------------------------------------------------------------------- -->
+    <section id="screen-vault" class="hidden screen-enter cyber-panel rounded-2xl p-6 sm:p-10 border-t-4 border-t-emerald-400 max-w-2xl mx-auto text-center">
+      <div class="w-16 h-16 rounded-2xl bg-cyan-500/15 border border-cyan-400/50 flex items-center justify-center text-cyan-400 mx-auto mb-4">
+        <i class="fa-solid fa-vault text-3xl"></i>
+      </div>
+      <h2 class="text-2xl sm:text-3xl font-extrabold text-white mb-2">CAIXA FORTA MESTRA CD4</h2>
+      <p class="text-xs sm:text-sm text-slate-300 mb-6">
+        Introdueix la seqüència de <strong>6 dígits</strong> recuperada dels 6 mòduls de seguretat per neutralitzar l'atac i restaurar el servidor de l'aula.
+      </p>
+
+      <!-- Display dels 6 dígits introduïts -->
+      <div id="vault-display-row" class="flex justify-center gap-2 sm:gap-3 mb-6">
+        <div id="v-slot-0" class="w-11 h-14 sm:w-14 sm:h-16 rounded-xl bg-slate-950 border-2 border-slate-700 flex items-center justify-center font-mono-code text-2xl sm:text-3xl font-extrabold text-cyan-400">_</div>
+        <div id="v-slot-1" class="w-11 h-14 sm:w-14 sm:h-16 rounded-xl bg-slate-950 border-2 border-slate-700 flex items-center justify-center font-mono-code text-2xl sm:text-3xl font-extrabold text-cyan-400">_</div>
+        <div id="v-slot-2" class="w-11 h-14 sm:w-14 sm:h-16 rounded-xl bg-slate-950 border-2 border-slate-700 flex items-center justify-center font-mono-code text-2xl sm:text-3xl font-extrabold text-cyan-400">_</div>
+        <div id="v-slot-3" class="w-11 h-14 sm:w-14 sm:h-16 rounded-xl bg-slate-950 border-2 border-slate-700 flex items-center justify-center font-mono-code text-2xl sm:text-3xl font-extrabold text-cyan-400">_</div>
+        <div id="v-slot-4" class="w-11 h-14 sm:w-14 sm:h-16 rounded-xl bg-slate-950 border-2 border-slate-700 flex items-center justify-center font-mono-code text-2xl sm:text-3xl font-extrabold text-cyan-400">_</div>
+        <div id="v-slot-5" class="w-11 h-14 sm:w-14 sm:h-16 rounded-xl bg-slate-950 border-2 border-slate-700 flex items-center justify-center font-mono-code text-2xl sm:text-3xl font-extrabold text-cyan-400">_</div>
+      </div>
+
+      <!-- Teclat Numèric Tàctil -->
+      <div class="grid grid-cols-3 gap-2.5 max-w-xs mx-auto mb-6 font-mono-code">
+        <button onclick="vaultKey('1')" class="p-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-lg font-bold text-white cursor-pointer">1</button>
+        <button onclick="vaultKey('2')" class="p-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-lg font-bold text-white cursor-pointer">2</button>
+        <button onclick="vaultKey('3')" class="p-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-lg font-bold text-white cursor-pointer">3</button>
+        <button onclick="vaultKey('4')" class="p-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-lg font-bold text-white cursor-pointer">4</button>
+        <button onclick="vaultKey('5')" class="p-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-lg font-bold text-white cursor-pointer">5</button>
+        <button onclick="vaultKey('6')" class="p-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-lg font-bold text-white cursor-pointer">6</button>
+        <button onclick="vaultKey('7')" class="p-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-lg font-bold text-white cursor-pointer">7</button>
+        <button onclick="vaultKey('8')" class="p-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-lg font-bold text-white cursor-pointer">8</button>
+        <button onclick="vaultKey('9')" class="p-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-lg font-bold text-white cursor-pointer">9</button>
+        <button onclick="vaultClear()" class="p-3.5 rounded-xl bg-rose-950/60 hover:bg-rose-900/70 border border-rose-700/60 text-xs font-bold text-rose-300 cursor-pointer">ESBORRAR</button>
+        <button onclick="vaultKey('0')" class="p-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-lg font-bold text-white cursor-pointer">0</button>
+        <button onclick="vaultSubmit()" class="p-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold cursor-pointer">OBRIR</button>
+      </div>
+
+      <div id="vault-fb" class="text-xs font-semibold hidden"></div>
+    </section>
+
+    <!-- --------------------------------------------------------------------- -->
+    <!-- PANTALLA DE VICTÒRIA I POSADA EN COMÚ CURRICULAR                      -->
+    <!-- --------------------------------------------------------------------- -->
+    <section id="screen-victory" class="hidden screen-enter cyber-panel rounded-2xl p-6 sm:p-10 border-t-4 border-t-emerald-400 max-w-4xl mx-auto">
+      <div class="text-center mb-8">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 font-mono-code text-xs font-bold mb-3">
+          <i class="fa-solid fa-circle-check"></i> AMENAÇA NEUTRALITZADA • SISTEMA RESTAURAT
+        </div>
+        <h2 class="text-2xl sm:text-4xl font-extrabold text-white">
+          Enhorabona, <span id="vic-team" class="text-emerald-400">CiberGuardians</span>!
+        </h2>
+        <p class="text-sm text-slate-300 mt-2">
+          Heu completat amb èxit l'auditoria integral dels 6 àmbits de la Competència Digital 4 (Seguretat).
+        </p>
+      </div>
+
+      <!-- Mètriques i Rang -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
+        <div class="bg-slate-950/85 border border-emerald-500/30 rounded-xl p-4 text-center">
+          <div class="text-[11px] font-mono-code text-slate-400 uppercase">Temps Emprat</div>
+          <div id="vic-time-used" class="font-mono-code text-2xl font-extrabold text-emerald-400 mt-1">00:00</div>
+        </div>
+        <div class="bg-slate-950/85 border border-emerald-500/30 rounded-xl p-4 text-center">
+          <div class="text-[11px] font-mono-code text-slate-400 uppercase">Pistes Utilitzades</div>
+          <div id="vic-hints" class="font-mono-code text-2xl font-extrabold text-amber-300 mt-1">0</div>
+        </div>
+        <div class="bg-slate-950/85 border border-emerald-500/30 rounded-xl p-4 text-center">
+          <div class="text-[11px] font-mono-code text-slate-400 uppercase">Rang Assolit</div>
+          <div id="vic-rank" class="font-mono-code text-base sm:text-lg font-extrabold text-cyan-300 mt-1.5">Ciber-Defensors d'Elit</div>
+        </div>
+      </div>
+
+      <!-- Taula Resum dels 6 Àmbits CD4 per a debat d'aula -->
+      <div class="bg-slate-950/90 border border-slate-800 rounded-xl overflow-hidden mb-6">
+        <div class="px-4 py-3 bg-slate-900 border-b border-slate-800 font-mono-code text-xs font-bold text-cyan-400">
+          SÍNTESI CURRICULAR — COMPETÈNCIA ESPECÍFICA 4 (SEGURETAT)
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead>
+              <tr class="border-b border-slate-800 text-slate-400 font-mono-code">
+                <th class="p-3">DÍGIT</th>
+                <th class="p-3">ÀMBIT CLAU CD4</th>
+                <th class="p-3">APRENENTATGE APLICAT A L'AULA</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800/70">
+              <tr>
+                <td class="p-3 font-mono-code font-bold text-emerald-400">7</td>
+                <td class="p-3 font-semibold">1. Protecció de dispositius (Credencials)</td>
+                <td class="p-3 text-slate-300">Frases de pas de +12 caràcters sense dades personals ni reutilització.</td>
+              </tr>
+              <tr>
+                <td class="p-3 font-mono-code font-bold text-emerald-400">5</td>
+                <td class="p-3 font-semibold">1. Protecció de dispositius (Programari)</td>
+                <td class="p-3 text-slate-300">Botigues oficials, control de permisos abusius i aplicació de pedaços crítics.</td>
+              </tr>
+              <tr>
+                <td class="p-3 font-mono-code font-bold text-emerald-400">4</td>
+                <td class="p-3 font-semibold">2. Protecció de dades i privacitat</td>
+                <td class="p-3 text-slate-300">Consentiment d'imatge, esborrat de metadades EXIF, dret a l'oblit i còpies 3-2-1.</td>
+              </tr>
+              <tr>
+                <td class="p-3 font-mono-code font-bold text-emerald-400">2</td>
+                <td class="p-3 font-semibold">3. Identitat digital</td>
+                <td class="p-3 text-slate-300">Gestió de la petjada pública (OSINT) i protocol davant la suplantació.</td>
+              </tr>
+              <tr>
+                <td class="p-3 font-mono-code font-bold text-emerald-400">8</td>
+                <td class="p-3 font-semibold">5. Seguretat en la comunicació</td>
+                <td class="p-3 text-slate-300">Detecció de phishing/smishing i rol d'espectador actiu contra el ciberassetjament.</td>
+              </tr>
+              <tr>
+                <td class="p-3 font-mono-code font-bold text-emerald-400">3</td>
+                <td class="p-3 font-semibold">6. Salut, benestar i sostenibilitat</td>
+                <td class="p-3 text-slate-300">Higiene visual/postural, fre al disseny persuasiu, neteja al núvol i reciclatge RAEE.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="text-center">
+        <button onclick="openResetModal()" class="cyber-btn bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-bold px-6 py-3 rounded-xl text-xs sm:text-sm cursor-pointer">
+          <i class="fa-solid fa-rotate-right mr-1.5"></i> Reiniciar per a un nou grup
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- PEU DE PÀGINA -->
+  <footer class="text-center py-3 px-4 pr-20 text-[11px] text-slate-500 font-mono-code z-20">
+    SISTEMA COMPROMÈS 2.0 • Competència Digital 4: Seguretat (Departament d'Educació de Catalunya)
+  </footer>
+
+  <!-- LOGOTIP CIRCULAR DOBLE PISSARRA (Mode Fosc - Cantonada Inferior Dreta) -->
+  <div class="fixed bottom-3 right-3 z-30 group" title="Doble Pissarra • Recurs Educatiu CD4">
+    <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-[#0a0f18] p-0.5 border-2 border-[#00f5d4] shadow-[0_0_18px_rgba(0,245,212,0.45)] overflow-hidden transition-transform duration-300 group-hover:scale-105 flex items-center justify-center">
+      <img
+        src="71b703cd.jpeg"
+        alt="Logo Doble Pissarra"
+        class="w-full h-full object-cover rounded-full"
+        onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
+      />
+      <div class="hidden w-full h-full rounded-full bg-[#0a0f18] flex flex-col items-center justify-center text-center leading-none p-1">
+        <span class="font-mono-code text-[9px] font-extrabold text-[#00f5d4] tracking-tighter">DOBLE</span>
+        <span class="font-mono-code text-[8px] font-bold text-emerald-300 tracking-tighter mt-0.5">PISSARRA</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL PERSONALITZAT DE REINICI (Sense alert/confirm natius) -->
+  <div id="modal-reset" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="cyber-panel rounded-2xl p-6 max-w-md w-full border border-slate-700">
+      <h3 class="text-lg font-extrabold text-white mb-2">Reiniciar el simulador?</h3>
+      <p class="text-xs sm:text-sm text-slate-300 mb-5">
+        Es reiniciarà el temporitzador a 45:00 minuts, es bloquejaran tots els mòduls i es tornaran a barrejar les preguntes.
+      </p>
+      <div class="flex justify-end gap-2.5">
+        <button onclick="closeResetModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 cursor-pointer">
+          Cancel·lar
+        </button>
+        <button onclick="confirmReset()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-xs font-bold text-white cursor-pointer">
+          Sí, reiniciar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MOTOR DEL VIDEOJOC I SINTETITZADOR DE SO (WEB AUDIO API)                -->
+  <!-- ======================================================================= -->
+  <script>
+    // -------------------------------------------------------------------------
+    // 0. ALEATORITZACIÓ FISHER-YATES PER A DESPLEGABLES I TARGETES
+    // -------------------------------------------------------------------------
+    function fisherYatesShuffle(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function randomizeAllInputs() {
+      // Barrejar les opcions de tots els <select> mantenint la primera opció buida ("-- ... --") a dalt
+      document.querySelectorAll('main select').forEach(select => {
+        const options = Array.from(select.options);
+        if (options.length <= 2) return;
+        const placeholder = options[0].value === '' ? options[0] : null;
+        const choices = placeholder ? options.slice(1) : options;
+        fisherYatesShuffle(choices);
+        select.innerHTML = '';
+        if (placeholder) select.appendChild(placeholder);
+        choices.forEach(opt => select.appendChild(opt));
+        select.value = '';
+      });
+
+      // Barrejar les caselles de verificació del Mòdul 6A
+      const m6Grid = document.getElementById('m6-checks-grid');
+      if (m6Grid) {
+        const labels = Array.from(m6Grid.children);
+        fisherYatesShuffle(labels);
+        labels.forEach(lbl => m6Grid.appendChild(lbl));
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 1. SINTETITZADOR WEB AUDIO API
+    // -------------------------------------------------------------------------
+    const AudioEngine = {
+      ctx: null,
+      muted: false,
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      },
+      tone(freq, duration = 0.12, type = 'sine', gainVal = 0.08, delay = 0) {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, this.ctx.currentTime + delay);
+        gain.gain.setValueAtTime(gainVal, this.ctx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.0001, this.ctx.currentTime + delay + duration);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(this.ctx.currentTime + delay);
+        osc.stop(this.ctx.currentTime + delay + duration);
+      },
+      click() { this.tone(620, 0.06, 'triangle', 0.05); },
+      error() {
+        this.tone(190, 0.18, 'sawtooth', 0.08, 0);
+        this.tone(145, 0.24, 'sawtooth', 0.08, 0.14);
+      },
+      success() {
+        this.tone(523.25, 0.12, 'sine', 0.09, 0);
+        this.tone(659.25, 0.12, 'sine', 0.09, 0.1);
+        this.tone(783.99, 0.22, 'sine', 0.1, 0.2);
+      },
+      victory() {
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((n, i) => this.tone(n, 0.25, 'triangle', 0.1, i * 0.13));
+      }
+    };
+
+    function toggleAudio() {
+      AudioEngine.muted = !AudioEngine.muted;
+      const icon = document.getElementById('icon-audio');
+      icon.className = AudioEngine.muted ? 'fa-solid fa-volume-xmark text-slate-500' : 'fa-solid fa-volume-high';
+    }
+
+    // -------------------------------------------------------------------------
+    // 2. ESTAT GLOBAL DEL JOC
+    // -------------------------------------------------------------------------
+    const TOTAL_SECONDS = 45 * 60;
+    const game = {
+      teamName: 'CiberGuardians',
+      timeLeft: TOTAL_SECONDS,
+      paused: false,
+      running: false,
+      timerId: null,
+      hintsUsed: 0,
+      revealedHints: new Set(),
+      digits: { 1: null, 2: null, 3: null, 4: null, 5: null, 6: null },
+      vaultCode: '',
+      activeTab: 'intro'
+    };
+
+    // Sincronitzar nom d'equip entre l'input d'intro i el HUD
+    const introTeamEl = document.getElementById('intro-team-name');
+    const hudTeamEl = document.getElementById('hud-team-input');
+    introTeamEl.addEventListener('input', e => {
+      game.teamName = e.target.value.trim() || 'CiberGuardians';
+      hudTeamEl.value = e.target.value;
+    });
+    hudTeamEl.addEventListener('input', e => {
+      game.teamName = e.target.value.trim() || 'CiberGuardians';
+      introTeamEl.value = e.target.value;
+    });
+
+    function formatClock(sec) {
+      const m = Math.floor(Math.max(0, sec) / 60);
+      const s = Math.max(0, sec) % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function startTimer() {
+      if (game.timerId) clearInterval(game.timerId);
+      game.running = true;
+      game.timerId = setInterval(() => {
+        if (!game.running || game.paused) return;
+        game.timeLeft--;
+        document.getElementById('hud-timer').textContent = formatClock(game.timeLeft);
+        if (game.timeLeft <= 0) {
+          clearInterval(game.timerId);
+          game.running = false;
+          document.getElementById('hud-timer').textContent = '00:00';
+        }
+      }, 1000);
+    }
+
+    function togglePause() {
+      if (!game.running) return;
+      game.paused = !game.paused;
+      const icon = document.getElementById('icon-pause');
+      icon.className = game.paused ? 'fa-solid fa-play text-emerald-400' : 'fa-solid fa-pause';
+      AudioEngine.click();
+    }
+
+    function startGame() {
+      AudioEngine.init();
+      AudioEngine.success();
+      game.teamName = introTeamEl.value.trim() || 'CiberGuardians';
+      hudTeamEl.value = game.teamName;
+      document.getElementById('screen-intro').classList.add('hidden');
+      document.getElementById('modules-navbar').classList.remove('hidden');
+      switchTab(1);
+      startTimer();
+    }
+
+    function hideAllScreens() {
+      ['screen-intro', 'screen-module-1', 'screen-module-2', 'screen-module-3', 'screen-module-4', 'screen-module-5', 'screen-module-6', 'screen-vault', 'screen-victory']
+        .forEach(id => document.getElementById(id).classList.add('hidden'));
+    }
+
+    function switchTab(target) {
+      AudioEngine.click();
+      hideAllScreens();
+      game.activeTab = target;
+
+      // Actualitzar estil actiu de les pestanyes
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('ring-2', 'ring-cyan-400', 'bg-slate-800');
+      });
+
+      if (target === 'vault') {
+        document.getElementById('screen-vault').classList.remove('hidden');
+        document.getElementById('tab-btn-vault').classList.add('ring-2', 'ring-cyan-400');
+      } else {
+        document.getElementById(`screen-module-${target}`).classList.remove('hidden');
+        const activeBtn = document.getElementById(`tab-btn-${target}`);
+        if (activeBtn) activeBtn.classList.add('ring-2', 'ring-cyan-400', 'bg-slate-800');
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function revealHint(modNum) {
+      const box = document.getElementById(`hint-box-${modNum}`);
+      if (!game.revealedHints.has(modNum)) {
+        game.revealedHints.add(modNum);
+        game.hintsUsed++;
+        document.getElementById('hud-hints-count').textContent = game.hintsUsed;
+      }
+      box.classList.remove('hidden');
+      AudioEngine.click();
+    }
+
+    function setFeedback(elId, ok, msg) {
+      const el = document.getElementById(elId);
+      el.classList.remove('hidden', 'text-rose-400', 'text-emerald-400');
+      el.classList.add(ok ? 'text-emerald-400' : 'text-rose-400');
+      el.innerHTML = ok ? `<i class="fa-solid fa-circle-check mr-1"></i> ${msg}` : `<i class="fa-solid fa-circle-xmark mr-1"></i> ${msg}`;
+    }
+
+    function unlockPhaseB(modNum) {
+      const badgeA = document.getElementById(`badge-${modNum}a`);
+      badgeA.textContent = 'COMPLETAT';
+      badgeA.className = 'text-xs font-mono-code px-2.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+
+      const boxB = document.getElementById(`box-${modNum}b`);
+      boxB.classList.remove('opacity-50', 'pointer-events-none');
+      const badgeB = document.getElementById(`badge-${modNum}b`);
+      badgeB.textContent = 'DESBLOQUEJAT';
+      badgeB.className = 'text-xs font-mono-code px-2.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/40';
+    }
+
+    function unlockDigit(modNum, digitVal) {
+      game.digits[modNum] = digitVal;
+      const slot = document.getElementById(`hud-digit-${modNum}`);
+      slot.textContent = digitVal;
+      slot.classList.add('digit-unlocked');
+
+      const badgeB = document.getElementById(`badge-${modNum}b`);
+      badgeB.textContent = `DÍGIT ${digitVal} OBTINGUT`;
+      badgeB.className = 'text-xs font-mono-code px-2.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+
+      const tabIcon = document.getElementById(`tab-icon-${modNum}`);
+      tabIcon.className = 'fa-solid fa-circle-check text-emerald-400';
+      const tabBtn = document.getElementById(`tab-btn-${modNum}`);
+      tabBtn.classList.add('border-emerald-500/50');
+
+      AudioEngine.success();
+    }
+
+    // -------------------------------------------------------------------------
+    // 3. LÒGICA DE VALIDACIÓ DELS 6 MÒDULS
+    // -------------------------------------------------------------------------
+
+    // MÒDUL 1
+    function checkModule1A() {
+      const q1 = document.getElementById('m1a-q1').value;
+      const q2 = document.getElementById('m1a-q2').value;
+      const q3 = document.getElementById('m1a-q3').value;
+      const q4 = document.getElementById('m1a-q4').value;
+
+      if (q1 === 'personal' && q2 === 'keyboard' && q3 === 'dict' && q4 === 'reuse') {
+        AudioEngine.success();
+        setFeedback('fb-1a', true, 'Diagnòstic correcte! S\'ha desbloquejat la Fase 1B.');
+        unlockPhaseB(1);
+      } else {
+        AudioEngine.error();
+        setFeedback('fb-1a', false, 'Alguna vulnerabilitat no coincideix. Revisa totes 4 credencials.');
+      }
+    }
+
+    function checkModule1B() {
+      const val = parseInt(document.getElementById('m1b-input').value, 10);
+      // T4rdor#Pluja!Verd26 -> 19 caràcters -> 19 - 12 = 7
+      if (val === 7) {
+        unlockDigit(1, 7);
+        setFeedback('fb-1b', true, 'Exacte! "T4rdor#Pluja!Verd26" té 19 caràcters (19 - 12 = 7). 1r dígit desbloquejat!');
+      } else {
+        AudioEngine.error();
+        setFeedback('fb-1b', false, 'Incorrecte. Compta bé cada lletra, número i símbol de l\'Opció Beta i resta-li 12.');
+      }
+    }
+
+    // MÒDUL 2
+    function checkModule2A() {
+      const a2 = document.getElementById('m2a-app2').value;
+      const a5 = document.getElementById('m2a-app5').value;
+      const a7 = document.getElementById('m2a-app7').value;
+      const a9 = document.getElementById('m2a-app9').value;
+
+      if (a2 === 'safe' && a5 === 'quarantine' && a7 === 'quarantine' && a9 === 'safe') {
+        AudioEngine.success();
+        setFeedback('fb-2a', true, 'Aplicacions malicioses aïllades! Fase 2B desbloquejada.');
+        unlockPhaseB(2);
+      } else {
+        AudioEngine.error();
+        setFeedback('fb-2a', false, 'Revisa l\'origen (.apk extern) i els permisos innecessaris de cada aplicació.');
+      }
+    }
+
+    function checkModule2B() {
+      const val = parseInt(document.getElementById('m2b-input').value, 10);
+      // Avís 2 * App 5 = 10; 10 - 5 = 5
+      if (val === 5) {
+        unlockDigit(2, 5);
+        setFeedback('fb-2b', true, 'Correcte! Avís 2 (pedaç CVE) × App 5 (llanterna espia) - 5 = 5. 2n dígit desbloquejat!');
+      } else {
+        AudioEngine.error();
+        setFeedback('fb-2b', false, 'Error de càlcul. Multiplica el número del pedaç crític (2) pel de la llanterna espia (5) i resta 5.');
+      }
+    }
+
+    // MÒDUL 3
+    function checkModule3A() {
+      const q1 = document.getElementById('m3a-q1').value;
+      const q2 = document.getElementById('m3a-q2').value;
+      const q3 = document.getElementById('m3a-q3').value;
+
+      if (q1 === 'consent' && q2 === 'exif' && q3 === 'min') {
+        AudioEngine.success();
+        setFeedback('fb-3a', true, 'Auditoria RGPD superada! Fase 3B desbloquejada.');
+        unlockPhaseB(3);
+      } else {
+        AudioEngine.error();
+        setFeedback('fb-3a', false, 'Revisa els tres principis: consentiment, eliminació de metadades EXIF i minimització de dades.');
+      }
+    }
+
+    function checkModule3B() {
+      const right = document.getElementById('m3b-right').value;
+      const x = parseInt(document.getElementById('m3b-x').value, 10);
+      const y = parseInt(document.getElementById('m3b-y').value, 10);
+      const z = parseInt(document.getElementById('m3b-z').value, 10);
+      const val = parseInt(document.getElementById('m3b-input').value, 10);
+
+      if (right !== 'forget') {
+        AudioEngine.error();
+        setFeedback('fb-3b', false, 'Selecciona primer el dret digital correcte (dret de supressió / oblit).');
+        return;
+      }
+      if (x === 3 && y === 2 && z === 1 && val === 4) {
+        unlockDigit(3, 4);
+        setFeedback('fb-3b', true, 'Brillant! Dret de supressió + regla 3-2-1 ((3 + 2) - 1 = 4). 3r dígit desbloquejat!');
+      } else {
+        AudioEngine.error();
+        setFeedback('fb-3b', false, 'Comprova la regla de còpies de seguretat (3 - 2 - 1) i l\'operació (X + Y) - Z.');
+      }
+    }
+
+    // MÒDUL 4
+    function toggleOsintClue(el) {
+      AudioEngine.click();
+      el.classList.toggle('found');
+      const selected = document.querySelectorAll('.osint-clue.found').length;
+      document.getElementById('m4-clues-counter').textContent = `${selected} / 4`;
+    }
+
+    function checkModule4A() {
+      const foundEls = Array.from(document.querySelectorAll('.osint-clue.found'));
+      const ids = foundEls.map(el => el.dataset.clue);
+      const validIds = ['1', '2', '3', '4'];
+      const isExact = ids.length === 4 && validIds.every(id => ids.includes(id));
+
+      if (isExact) {
+        AudioEngine.success();
+        const badge = document.getElementById('badge-4a');
+        badge.textContent = '4 / 4 PISTES CONFIRMADES';
+        badge.className = 'text-xs font-mono-code px-2.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+        unlockPhaseB(4);
+      } else {
+        AudioEngine.error();
+        setFeedback('fb-4a', false, 'Has marcat alguna publicació innòcua o te\'n falta alguna de perillosa (n\'hi ha 4 de crítiques).');
+      }
+    }
+
+    function checkModule4B() {
+      const act = document.getElementById('m4b-action').value;
+      const val = parseInt(document.getElementById('m4b-input').value, 10);
+
+      if (act === '2' && val === 2) {
+        unlockDigit(4, 2);
+        setFeedback('fb-4b', true, 'Protocol correcte! Denunciar amb proves i avisar el cercle de contactes. 4t dígit (2) desbloquejat!');
+      } else {
+        AudioEngine.error();
+        setFeedback('fb-4b', false, 'Revisa l\'opció segura per actuar davant d\'una suplantació d\'identitat.');
+      }
+    }
+
+    // MÒDUL 5
+    function checkModule5A() {
+      const q1 = document.getElementById('m5a-q1').value;
+      const q2 = document.getElementById('m5a-q2').value;
+      const q3 = document.getElementById('m5a-q3').value;
+
+      if (q1 === 'smishing' && q2 === 'phishing' && q3 === 'legit') {
+        AudioEngine.success();
+        setFeedback('fb-5a', true, 'Radar anti-frau superat! Fase 5B desbloquejada.');
+        unlockPhaseB(5);
+      } else {
+        AudioEngine.error();
+        setFeedback('fb-5a', false, 'Revisa els dominis dels enllaços i qui demana contrasenyes o pagaments urgents.');
+      }
+    }
+
+    function checkModule5B() {
+      const sA = document.getElementById('m5b-stepA').value;
+      const sB = document.getElementById('m5b-stepB').value;
+      const sC = document.getElementById('m5b-stepC').value;
+      const sD = document.getElementById('m5b-stepD').value;
+      const val = parseInt(document.getElementById('m5b-input').value, 10);
+
+      // Ordre: A=1, B=2, C=3, D=4 -> Pas C (3) + Pas D (4) + 1 = 8
+      if (sA === '1' && sB === '2' && sC === '3' && sD === '4' && val === 8) {
+        unlockDigit(5, 8);
+        setFeedback('fb-5b', true, 'Excel·lent! Ser un espectador actiu atura el ciberassetjament (3 + 4 + 1 = 8). 5è dígit desbloquejat!');
+      } else {
+        AudioEngine.error();
+        setFeedback('fb-5b', false, 'Comprova l\'ordre dels 4 passos (1: Tallar, 2: Proves, 3: Suport, 4: Comunicar) i la suma final.');
+      }
+    }
+
+    // MÒDUL 6
+    function checkModule6A() {
+      const c1 = document.getElementById('m6-chk-1').checked;
+      const c2 = document.getElementById('m6-chk-2').checked;
+      const c3 = document.getElementById('m6-chk-3').checked;
+      const c4 = document.getElementById('m6-chk-4').checked;
+      const c5 = document.getElementById('m6-chk-5').checked;
+      const c6 = document.getElementById('m6-chk-6').checked;
+
+      if (c1 && !c2 && c3 && c4 && !c5 && !c6) {
+        AudioEngine.success();
+        setFeedback('fb-6a', true, 'Hàbits saludables activats! Fase 6B desbloquejada.');
+        unlockPhaseB(6);
+      } else {
+        AudioEngine.error();
+        setFeedback('fb-6a', false, 'Recorda marcar només les 3 mesures saludables (regla 20-20-20, descans nocturn i ergonomia).');
+      }
+    }
+
+    function checkModule6B() {
+      const q1 = document.getElementById('m6b-q1').value;
+      const q2 = document.getElementById('m6b-q2').value;
+      const q3 = document.getElementById('m6b-q3').value;
+      const val = parseInt(document.getElementById('m6b-input').value, 10);
+
+      if (q1 === 'raee' && q2 === 'clean' && q3 === 'reuse' && val === 3) {
+        unlockDigit(6, 3);
+        setFeedback('fb-6b', true, 'Sostenibilitat certificada! Ja tens els 6 dígits. Ves a la pestanya "Caixa Forta" per desbloquejar el servidor!');
+      } else {
+        AudioEngine.error();
+        setFeedback('fb-6b', false, 'Revisa la gestió de residus RAEE, la neteja al núvol i el número de mesures saludables (3).');
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 4. CAIXA FORTA FINAL I VICTÒRIA (CODI: 754283)
+    // -------------------------------------------------------------------------
+    function renderVaultSlots() {
+      for (let i = 0; i < 6; i++) {
+        const slot = document.getElementById(`v-slot-${i}`);
+        slot.textContent = game.vaultCode[i] !== undefined ? game.vaultCode[i] : '_';
+      }
+    }
+
+    function vaultKey(num) {
+      if (game.vaultCode.length >= 6) return;
+      AudioEngine.click();
+      game.vaultCode += num;
+      renderVaultSlots();
+    }
+
+    function vaultClear() {
+      AudioEngine.click();
+      game.vaultCode = '';
+      renderVaultSlots();
+      document.getElementById('vault-fb').classList.add('hidden');
+    }
+
+    function vaultSubmit() {
+      const fb = document.getElementById('vault-fb');
+      if (game.vaultCode.length < 6) {
+        AudioEngine.error();
+        setFeedback('vault-fb', false, 'Introdueix els 6 dígits complets abans d\'obrir la caixa forta.');
+        return;
+      }
+
+      if (game.vaultCode === '754283') {
+        clearInterval(game.timerId);
+        game.running = false;
+        AudioEngine.victory();
+
+        const elapsedSec = TOTAL_SECONDS - game.timeLeft;
+        document.getElementById('vic-team').textContent = game.teamName;
+        document.getElementById('vic-time-used').textContent = formatClock(elapsedSec);
+        document.getElementById('vic-hints').textContent = game.hintsUsed;
+
+        let rank = "Ciber-Defensors d'Elit";
+        if (game.hintsUsed === 0 && elapsedSec <= 30 * 60) rank = "Llegenda de la Ciberseguretat (0 Pistes)";
+        else if (game.hintsUsed <= 2) rank = "Ciber-Defensors d'Elit";
+        else rank = "Agents Especialistes CD4";
+        document.getElementById('vic-rank').textContent = rank;
+
+        hideAllScreens();
+        document.getElementById('modules-navbar').classList.add('hidden');
+        document.getElementById('screen-victory').classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        AudioEngine.error();
+        const row = document.getElementById('vault-display-row');
+        row.classList.remove('animate-shake');
+        void row.offsetWidth;
+        row.classList.add('animate-shake');
+        setFeedback('vault-fb', false, 'ACCÉS DENEGAT: El codi de 6 xifres no és correcte. Revisa els dígits desbloquejats a la barra superior.');
+        fb.classList.remove('hidden');
+      }
+    }
+
+    // Suport de teclat físic quan la caixa forta és visible
+    document.addEventListener('keydown', e => {
+      if (game.activeTab !== 'vault') return;
+      if (e.key >= '0' && e.key <= '9') vaultKey(e.key);
+      else if (e.key === 'Backspace' || e.key === 'Delete') vaultClear();
+      else if (e.key === 'Enter') vaultSubmit();
+    });
+
+    // -------------------------------------------------------------------------
+    // 5. REINICI DE PARTIDA
+    // -------------------------------------------------------------------------
+    function openResetModal() {
+      AudioEngine.click();
+      document.getElementById('modal-reset').classList.remove('hidden');
+    }
+
+    function closeResetModal() {
+      AudioEngine.click();
+      document.getElementById('modal-reset').classList.add('hidden');
+    }
+
+    function confirmReset() {
+      closeResetModal();
+      clearInterval(game.timerId);
+      game.timeLeft = TOTAL_SECONDS;
+      game.paused = false;
+      game.running = false;
+      game.hintsUsed = 0;
+      game.revealedHints.clear();
+      game.digits = { 1: null, 2: null, 3: null, 4: null, 5: null, 6: null };
+      game.vaultCode = '';
+
+      document.getElementById('hud-timer').textContent = formatClock(TOTAL_SECONDS);
+      document.getElementById('hud-hints-count').textContent = '0';
+      document.getElementById('icon-pause').className = 'fa-solid fa-pause';
+
+      for (let i = 1; i <= 6; i++) {
+        const slot = document.getElementById(`hud-digit-${i}`);
+        slot.textContent = '?';
+        slot.classList.remove('digit-unlocked');
+
+        document.getElementById(`hint-box-${i}`).classList.add('hidden');
+        document.getElementById(`fb-${i}a`).classList.add('hidden');
+        document.getElementById(`fb-${i}b`).classList.add('hidden');
+
+        const badgeA = document.getElementById(`badge-${i}a`);
+        badgeA.textContent = i === 4 ? '0 / 4 PISTES TROBADES' : 'PENDENT';
+        badgeA.className = 'text-xs font-mono-code px-2.5 py-0.5 rounded bg-slate-800 text-slate-400';
+
+        const boxB = document.getElementById(`box-${i}b`);
+        boxB.classList.add('opacity-50', 'pointer-events-none');
+        const badgeB = document.getElementById(`badge-${i}b`);
+        badgeB.textContent = 'BLOQUEJAT';
+        badgeB.className = 'text-xs font-mono-code px-2.5 py-0.5 rounded bg-slate-800 text-slate-400';
+
+        document.getElementById(`tab-icon-${i}`).className = 'fa-solid fa-lock text-slate-500';
+        document.getElementById(`tab-btn-${i}`).classList.remove('border-emerald-500/50');
+      }
+
+      // Reiniciar tots els inputs i selects dels mòduls i tornar-los a barrejar
+      document.querySelectorAll('main select').forEach(s => s.value = '');
+      document.querySelectorAll('main input[type="number"]').forEach(inp => inp.value = '');
+      document.querySelectorAll('main input[type="checkbox"]').forEach(chk => chk.checked = false);
+      document.querySelectorAll('.osint-clue').forEach(c => c.classList.remove('found'));
+      document.getElementById('m4-clues-counter').textContent = '0 / 4';
+      randomizeAllInputs();
+      renderVaultSlots();
+      document.getElementById('vault-fb').classList.add('hidden');
+
+      hideAllScreens();
+      document.getElementById('modules-navbar').classList.add('hidden');
+      document.getElementById('screen-intro').classList.remove('hidden');
+      game.activeTab = 'intro';
+    }
+
+    // Inicialització en carregar la pàgina
+    randomizeAllInputs();
+  </script>
+</body>
+</html>
